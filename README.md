@@ -4,6 +4,19 @@ A standalone Discord-like chat server running entirely on an **ESP32 WROOM-32** 
 
 **English UI · green theme (`#1a9e52`) · first-boot configuration wizard.**
 
+## Use it as a base — make your own server
+
+EspChat is **not a hosted service**: it is an open-source base you fork and make your own.
+
+1. Click **“Use this template”** (or fork this repo) to get your own copy.
+2. Set your hardware pins and timings in `config.h` (no credentials live there).
+3. Flash it, then run the first-boot wizard over serial (or the `EspChat-Setup` access point) to enter **your** WiFi, mode and tokens.
+4. Customize the UI, features and branding freely — the `data/` folder holds the web interface.
+
+You are free to create, modify and redistribute your own server under the MIT license
+(keep the attribution — see [Credits](#credits)). Contributions and forks are welcome;
+see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Features
 
 ### Core chat
@@ -177,6 +190,7 @@ EspChat/
 │   ├── flash_app.sh         # App only (keeps WiFi config)
 │   └── build_fs.sh          # Rebuild LittleFS image
 ├── README.md
+├── CONTRIBUTING.md
 ├── LICENSE
 └── .gitignore
 ```
