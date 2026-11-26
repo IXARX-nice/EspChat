@@ -1,0 +1,23 @@
+# Build output
+build/
+*.elf
+*.map
+*.d
+*.o
+
+# Arduino CLI local config
+sketch.yaml
+compile_commands.json
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime secrets (never commit a real WiFi config)
+data/config.json
+
+# Large prebuilt images — regenerate locally (tools/build_fs.sh, arduino-cli)
+firmware/EspChat.ino.merged.bin
+firmware/littlefs.bin

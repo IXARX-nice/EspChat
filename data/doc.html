@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EspChat · Documents</title>
+<style>
+  :root{
+    --bg:#313338;--bg2:#2a312a;--bg3:#1d221d;--line:#2d3e2d;
+    --text:#e1f0e1;--muted:#8a9a8a;--white:#f0f5f0;--accent:#1a9e52;
+    --green:#23a55a;--red:#ed4245;--amber:#e8b82e;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"gg sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;display:flex;flex-direction:column}
+  button,input,textarea{font-family:inherit}
+  button{cursor:pointer}
+  header.top{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--line);flex:none}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--white);letter-spacing:.2px}
+  .brand .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#1a9e52,#8b5cf6);display:grid;place-items:center;font-size:16px}
+  .top .spacer{flex:1}
+  .who{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}
+  .who b{color:var(--white)}
+  .btn{border:1px solid var(--line);background:var(--bg2);color:var(--text);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600}
+  .btn:hover{background:#323c32}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{background:#157d3e}
+  .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.danger:hover{background:#d83c3e}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  main{flex:1;display:flex;min-height:0}
+  aside{width:290px;flex:none;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+  .side-head{padding:12px;border-bottom:1px solid var(--line)}
+  .side-head .btn{width:100%}
+  .quota{margin-top:9px;font-size:11px;color:var(--muted)}
+  .qbar{height:6px;border-radius:99px;background:#1d221d;overflow:hidden;margin-top:5px}
+  .qbar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#23a55a,#3ba55d);transition:width .3s}
+  .qbar.warn>i{background:linear-gradient(90deg,#e8b82e,#ed4245)}
+  .doclist{flex:1;overflow:auto;padding:8px}
+  .doclist h4{margin:10px 6px 6px;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}
+  .docitem{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:var(--text);border-radius:8px;padding:8px 10px;margin-bottom:3px}
+  .docitem:hover{background:#323c32}
+  .docitem.active{background:#3d423d;border-color:#4a4f4a}
+  .docitem .t{font-weight:700;color:var(--white);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .docitem .m{font-size:11px;color:var(--muted);display:flex;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .badge{display:inline-block;padding:1px 6px;border-radius:99px;background:#2d3e2d;color:#c7e8c7;font-size:10px;font-weight:700}
+  .badge.owner{background:#107030;color:#c9d4ff}
+  .badge.shared{background:#2d5a1a;color:#e0f5d0}
+  section.editor{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+  .empty{flex:1;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}
+  .empty .big{font-size:48px;margin-bottom:10px}
+  .empty h2{color:var(--white);margin:0 0 6px;font-size:22px}
+  .empty p{margin:0 0 16px;max-width:420px;line-height:1.5}
+  .doc-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--bg2);flex:none;flex-wrap:wrap}
+  #docTitle{flex:1;min-width:160px;background:transparent;border:1px solid transparent;color:var(--white);font-size:17px;font-weight:800;padding:6px 8px;border-radius:7px}
+  #docTitle:hover{border-color:var(--line)}
+  #docTitle:focus{outline:none;border-color:var(--accent);background:var(--bg3)}
+  .doc-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .live{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:99px}
+  .live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px #23a55a}
+  .live.off i{background:#747f8d;box-shadow:none}
+  .banner{margin:0 14px;margin-top:10px;padding:9px 12px;border-radius:8px;background:#3b2f12;border:1px solid #6b5320;color:#f6d68a;font-size:13px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .banner button{background:#e8b82e;border:0;color:#1d221d;font-weight:800;border-radius:6px;padding:5px 10px}
+  .editor-wrap{flex:1;display:flex;flex-direction:column;min-height:0;padding:12px 14px 0}
+  #docBody{flex:1;width:100%;min-height:0;resize:none;background:var(--bg3);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;line-height:1.6;outline:none}
+  #docBody:focus{border-color:#3cb85e}
+  .doc-foot{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line);background:var(--bg2);flex:none;flex-wrap:wrap}
+  .status{font-size:12px;color:var(--muted);flex:1;min-width:120px}
+  .status.ok{color:#6ee7a0}
+  .status.warn{color:var(--amber)}
+  .status.err{color:#ff8a8c}
+  .sharebox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+  .chip{display:inline-flex;align-items:center;gap:5px;background:#2d3e2d;border-radius:99px;padding:3px 8px;font-size:11px;color:#e1f0e1}
+  .chip button{border:0;background:transparent;color:#ff8a8c;font-size:12px;padding:0 0 0 2px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#111214;border:1px solid #2d3e2d;color:#fff;padding:10px 16px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:min(92vw,560px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (max-width:780px){
+    aside{width:220px}
+    .doc-tools .label{display:none}
+  }
+  @media (max-width:620px){
+    main{flex-direction:column}
+    aside{width:100%;max-height:38vh;border-right:0;border-bottom:1px solid var(--line)}
+    .doc-head{padding:8px}
+    #docBody{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">📝</span><span>Documents</span></div>
+  <div class="spacer"></div>
+  <div class="who"><span id="whoName">…</span><span class="badge" id="whoRole" hidden>admin</span></div>
+  <a class="btn ghost" href="/chat" style="text-decoration:none">💬 Back to chat</a>
+</header>
+
+<main>
+  <aside>
+    <div class="side-head">
+      <button id="newDoc" class="btn primary" type="button">＋ New Document</button>
+      <div class="quota">
+        <span id="quotaText">0 / 50 KB</span>
+        <div class="qbar" id="quotaBar"><i></i></div>
+      </div>
+    </div>
+    <div class="doclist" id="docList"></div>
+  </aside>
+
+  <section class="editor">
+    <div class="empty" id="emptyState">
+      <div>
+        <div class="big">📄</div>
+        <h2>Your shared documents</h2>
+        <p>Create a document, then invite accounts to write to it live. The <b>Save</b> button saves the content to the ESP32's memory.</p>
+        <button id="newDoc2" class="btn primary" type="button">＋ Create a document</button>
+      </div>
+    </div>
+
+    <div id="docView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+      <div class="doc-head">
+        <input id="docTitle" type="text" maxlength="60" aria-label="Document Title">
+        <div class="doc-tools">
+          <span class="live" id="liveBadge"><i></i><span id="liveText">live</span></span>
+          <button id="saveBtn" class="btn primary" type="button">💾 Save</button>
+          <button id="shareBtn" class="btn" type="button">👥 Share</button>
+          <button id="deleteBtn" class="btn danger" type="button">🗑</button>
+        </div>
+      </div>
+      <div id="remoteBanner" class="banner" hidden>
+        <span id="remoteText">Remote change received.</span>
+        <button id="remoteApply" type="button">Load</button>
+        <button id="remoteDismiss" type="button" style="background:#2d3e2d;color:#fff">Ignore</button>
+      </div>
+      <div class="editor-wrap">
+        <textarea id="docBody" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Write here…"></textarea>
+      </div>
+      <div class="doc-foot">
+        <div class="status" id="status">Ready.</div>
+        <div class="sharebox" id="shareList"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+let token=localStorage.getItem("espchat_token")||"";
+let me=localStorage.getItem("espchat_pseudo")||"";
+let isAdmin=localStorage.getItem("espchat_admin")==="1";
+if(!token){location.replace("/?expired=expired");}
+
+const $=id=>document.getElementById(id);
+const elBody=$("docBody"),elTitle=$("docTitle"),elStatus=$("status");
+let docs=[];
+let current=null;
+let liveVersion=0;
+let dirty=false;
+let pollTimer=0,liveTimer=0,titleTimer=0;
+let pendingRemote=null;
+let lastEditor="";
+const MAX_DOC=16*1024;
+
+function toast(msg,ms=2600){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),ms);
+}
+function setStatus(msg,kind){
+  elStatus.textContent=msg||"";
+  elStatus.className="status"+(kind?" "+kind:"");
+}
+function expire(){
+  localStorage.removeItem("espchat_token");
+  localStorage.removeItem("espchat_pseudo");
+  localStorage.removeItem("espchat_admin");
+  location.replace("/?expired=expired");
+}
+function bytesOf(s){return new TextEncoder().encode(s).length;}
+function fmtBytes(n){
+  n=Number(n)||0;
+  if(n<1024)return n+" B";
+  if(n<1024*1024)return (n/1024).toFixed(n<10240?1:0)+" KB";
+  return (n/1024/1024).toFixed(1)+" MB";
+}
+function fmtDate(ms){
+  if(!ms)return "";
+  const d=new Date(Number(ms));
+  if(isNaN(d.getTime()))return "";
+  return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+}
+async function apiGet(path){
+  const r=await fetch(path,{headers:{"X-Auth-Token":token},cache:"no-store"});
+  if(r.status===401){expire();throw new Error("session");}
+  let d={};try{d=await r.json();}catch(_){}
+  if(!r.ok||d.ok===false)throw new Error(d.message||("HTTP error "+r.status));
+  return d;
+}
+async function apiPost(path,body){
+  const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Auth-Token":token},body:JSON.stringify(body||{})});
+  if(r.status===401){expire();throw new Error("session");}
+  let d={};try{d=await r.json();}catch(_){}
+  if(!r.ok||d.ok===false)throw new Error(d.message||("HTTP error "+r.status));
+  return d;
+}
+
+async function loadDocs(keepOpen){
+  try{
+    const d=await apiGet("/api/doc/list");
+    docs=Array.isArray(d.docs)?d.docs:[];
+    if(me&&d.docs&&!keepOpen){}
+    renderQuota(d.quota||{});
+    renderDocs();
+  }catch(e){
+    if(e.message!=="session")toast(e.message);
+  }
+}
+function renderQuota(q){
+  const used=Number(q.used)||0,max=Number(q.max)||51200;
+  $("quotaText").textContent=fmtBytes(used)+" / "+fmtBytes(max);
+  const bar=$("quotaBar");
+  bar.firstElementChild.style.width=Math.min(100,(used/max)*100)+"%";
+  bar.classList.toggle("warn",used>max*0.85);
+}
+function renderDocs(){
+  const box=$("docList");box.textContent="";
+  const mine=docs.filter(d=>d.mine);
+  const shared=docs.filter(d=>!d.mine&&d.to_me);
+  const others=docs.filter(d=>!d.mine&&!d.to_me);
+  function section(title,list){
+    if(!list.length)return;
+    const h=document.createElement("h4");h.textContent=title;box.appendChild(h);
+    for(const d of list){
+      const b=document.createElement("button");b.type="button";
+      b.className="docitem"+(current&&current.id===d.id&&current.owner===d.owner?" active":"");
+      const t=document.createElement("span");t.className="t";t.textContent=d.title||"Untitled";
+      const m=document.createElement("span");m.className="m";
+      const owner=document.createElement("span");owner.textContent="@"+d.owner;
+      const size=document.createElement("span");size.textContent=fmtBytes(d.size);
+      m.append(owner,size);
+      if(d.mine){const bg=document.createElement("span");bg.className="badge owner";bg.textContent="me";m.appendChild(bg);}
+      else if(d.to_me){const bg=document.createElement("span");bg.className="badge shared";bg.textContent="shared";m.appendChild(bg);}
+      b.append(t,m);
+      b.onclick=()=>openDoc(d);
+      box.appendChild(b);
+    }
+  }
+  section("My Documents",mine);
+  section("Shared with me",shared);
+  if(isAdmin)section("All documents (admin)",others);
+  if(!docs.length){
+    const p=document.createElement("div");p.className="empty";p.style.padding="20px 8px";p.textContent="No documents yet.";box.appendChild(p);
+  }
+}
+
+async function openDoc(d){
+  if(dirty&&current){
+    confirmDialog("Some changes are not saved on the ESP32. Continue?",(ok)=>{
+      if(!ok)return;
+      openDocInternal(d);
+    });
+    return;
+  }
+  openDocInternal(d);
+}
+async function openDocInternal(d){
+  stopTimers();
+  current={id:d.id,owner:d.owner,title:d.title,mine:!!d.mine,shared:Number(d.shared)||0};
+  pendingRemote=null;dirty=false;liveVersion=0;lastEditor="";
+  $("emptyState").hidden=true;
+  $("docView").hidden=false;
+  $("remoteBanner").hidden=true;
+  elTitle.value=d.title||"Untitled";
+  elTitle.disabled=false;
+  elBody.value="";
+  setStatus("Loading…");
+  $("liveBadge").classList.add("off");
+  $("liveText").textContent="connecting…";
+  (async function(){
+    try{
+      const meta=await apiGet("/api/doc/meta?id="+encodeURIComponent(d.id)+"&owner="+encodeURIComponent(d.owner));
+      current.mine=!!meta.mine;
+      current.title=meta.title||current.title;
+      elTitle.value=current.title;
+      renderShare(meta.shared||[]);
+      liveVersion=Number(meta.version)||0;
+      const r=await fetch("/api/doc/raw?id="+encodeURIComponent(d.id)+"&owner="+encodeURIComponent(d.owner),{headers:{"X-Auth-Token":token},cache:"no-store"});
+      if(r.status===401){expire();return;}
+      const txt=await r.text();
+      if(!r.ok){
+        let msg=txt;try{msg=JSON.parse(txt).message||msg;}catch(_){}
+        throw new Error(msg);
+      }
+      elBody.value=txt;
+      dirty=false;
+      setStatus("Loaded ("+fmtBytes(bytesOf(txt))+").");
+      $("liveBadge").classList.remove("off");
+      $("liveText").textContent="live";
+      renderDocs();
+      pollTimer=setInterval(pollLive,2000);
+      pollLive();
+      elBody.focus();
+    }catch(e){
+      if(e.message!=="session"){setStatus("Error: "+e.message,"err");toast(e.message);}
+    }
+  })();
+}
+function renderShare(list){
+  const box=$("shareList");box.textContent="";
+  if(!Array.isArray(list)||!list.length){box.textContent="";return;}
+  const lab=document.createElement("span");lab.textContent="Shared with:";box.appendChild(lab);
+  for(const p of list){
+    const chip=document.createElement("span");chip.className="chip";chip.textContent=p;
+    if(current&&current.mine){
+      const x=document.createElement("button");x.type="button";x.textContent="✕";x.title="Remove";
+      x.onclick=()=>unshare(p);
+      chip.appendChild(x);
+    }
+    box.appendChild(chip);
+  }
+}
+function stopTimers(){
+  if(pollTimer){clearInterval(pollTimer);pollTimer=0;}
+  if(liveTimer){clearTimeout(liveTimer);liveTimer=0;}
+  if(titleTimer){clearTimeout(titleTimer);titleTimer=0;}
+}
+
+async function pollLive(){
+  if(!current)return;
+  try{
+    const r=await fetch("/api/doc/live?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner)+"&since="+liveVersion,{headers:{"X-Auth-Token":token},cache:"no-store"});
+    if(r.status===401){expire();return;}
+    const editor=r.headers.get("X-Doc-Editor")||"";
+    if(editor)lastEditor=editor;
+    $("liveBadge").classList.toggle("off",!editor);
+    $("liveText").textContent=editor&&editor!==me?("live · "+editor):"live";
+    if(r.status===204)return;
+    if(!r.ok)return;
+    const v=Number(r.headers.get("X-Doc-Version")||0);
+    const txt=await r.text();
+    if(!v||v===liveVersion)return;
+    liveVersion=v;
+    if(txt===elBody.value){dirty=false;return;}
+    if(dirty||document.activeElement===elBody){
+      pendingRemote={text:txt,editor:editor||"someone"};
+      $("remoteText").textContent=(editor||"Someone")+" modified the document.";
+      $("remoteBanner").hidden=false;
+      return;
+    }
+    applyRemote(txt,editor);
+  }catch(_){}
+}
+function applyRemote(txt,editor){
+  const pos=elBody.selectionStart;
+  elBody.value=txt;
+  try{elBody.setSelectionRange(Math.min(pos,txt.length),Math.min(pos,txt.length));}catch(_){}
+  dirty=false;
+  pendingRemote=null;
+  $("remoteBanner").hidden=true;
+  setStatus("Updated by "+(editor||"another account")+".","ok");
+}
+async function pushLive(){
+  if(!current)return;
+  const txt=elBody.value;
+  if(bytesOf(txt)>MAX_DOC){
+    setStatus("Too large: "+fmtBytes(bytesOf(txt))+" (max 16 KB).","err");
+    return;
+  }
+  try{
+    const r=await fetch("/api/doc/live?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner),{
+      method:"POST",headers:{"X-Auth-Token":token,"Content-Type":"text/plain; charset=utf-8"},body:txt
+    });
+    if(r.status===401){expire();return;}
+    let d={};try{d=await r.json();}catch(_){}
+    if(!r.ok||d.ok===false)throw new Error(d.message||("HTTP error "+r.status));
+    liveVersion=Number(d.version)||liveVersion;
+    dirty=false;
+    pendingRemote=null;
+    $("remoteBanner").hidden=true;
+    setStatus("Synced (not saved on the ESP32).");
+  }catch(e){
+    setStatus("Sync failed: "+e.message,"err");
+  }
+}
+function scheduleLive(){
+  dirty=true;
+  setStatus("Changes in progress…","warn");
+  if(liveTimer)clearTimeout(liveTimer);
+  liveTimer=setTimeout(pushLive,900);
+}
+
+async function saveDoc(){
+  if(!current){toast("No document open.");return;}
+  const txt=elBody.value;
+  if(bytesOf(txt)>MAX_DOC){
+    setStatus("Document too large: "+fmtBytes(bytesOf(txt))+" (max 16 KB).","err");
+    toast("Reduce the text before saving.");
+    return;
+  }
+  $("saveBtn").disabled=true;
+  setStatus("Saving to the ESP32…");
+  try{
+    const r=await fetch("/api/doc/save?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner),{
+      method:"POST",headers:{"X-Auth-Token":token,"Content-Type":"text/plain; charset=utf-8"},body:txt
+    });
+    if(r.status===401){expire();return;}
+    let d={};try{d=await r.json();}catch(_){}
+    if(!r.ok||d.ok===false)throw new Error(d.message||("HTTP error "+r.status));
+    dirty=false;
+    setStatus("💾 Saved on the ESP32 ("+fmtBytes(Number(d.size)||bytesOf(txt))+").","ok");
+    toast("Document saved.");
+    loadDocs(true);
+  }catch(e){
+    setStatus("Failed: "+e.message,"err");
+    toast(e.message);
+  }finally{
+    $("saveBtn").disabled=false;
+  }
+}
+
+async function createDoc(){
+  showPrompt("Title of the new document:","New Document",async (title)=>{
+    if(title===null)return;
+    try{
+      const d=await apiPost("/api/doc/create",{title:title||"Untitled"});
+      await loadDocs(true);
+      openDoc({id:d.id,owner:d.owner,title:d.title,mine:true,shared:0});
+    }catch(e){toast(e.message);}
+  });
+}
+async function shareDoc(){
+  if(!current)return;
+  if(!current.mine){toast("Only the owner can share.");return;}
+  showPrompt("Username of the account to invite (live writing + erasing):","",async (pseudo)=>{
+    if(!pseudo)return;
+    try{
+      await apiPost("/api/doc/share",{id:current.id,owner:current.owner,pseudo:pseudo.trim(),action:"add"});
+      toast("Shared with "+pseudo.trim()+".");
+      const meta=await apiGet("/api/doc/meta?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner));
+      renderShare(meta.shared||[]);
+      loadDocs(true);
+    }catch(e){toast(e.message);}
+  });
+}
+async function unshare(pseudo){
+  if(!current)return;
+  try{
+    await apiPost("/api/doc/share",{id:current.id,owner:current.owner,pseudo,action:"remove"});
+    const meta=await apiGet("/api/doc/meta?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner));
+    renderShare(meta.shared||[]);
+    loadDocs(true);
+  }catch(e){toast(e.message);}
+}
+async function deleteDoc(){
+  if(!current)return;
+  confirmDialog("Permanently delete “"+current.title+"” from the ESP32?",async (ok)=>{
+    if(!ok)return;
+    try{
+      await apiPost("/api/doc/delete",{id:current.id,owner:current.owner});
+      toast("Document deleted.");
+      stopTimers();
+      current=null;dirty=false;
+      $("docView").hidden=true;
+      $("emptyState").hidden=false;
+      elBody.value="";
+      loadDocs(true);
+    }catch(e){toast(e.message);}
+  });
+}
+async function renameDoc(){
+  if(!current)return;
+  const title=elTitle.value.trim()||"Untitled";
+  if(title===current.title)return;
+  try{
+    await apiPost("/api/doc/rename",{id:current.id,owner:current.owner,title});
+    current.title=title;
+    toast("Title updated.");
+    loadDocs(true);
+  }catch(e){toast(e.message);}
+}
+
+function showPrompt(message, defaultValue, callback){
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.style.cssText="position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:100";
+  const box=document.createElement("div");
+  box.style.cssText="background:#2a312a;border:1px solid #2d3e2d;border-radius:12px;padding:20px;min-width:300px;max-width:90vw";
+  box.innerHTML=`
+    <p style="margin:0 0 16px;color:#e1f0e1">${message}</p>
+    <input id="promptInput" type="text" value="${defaultValue||''}" style="width:100%;background:#1d221d;border:1px solid #2d3e2d;border-radius:8px;padding:10px;color:#e1f0e1;font-size:14px;outline:none" autocomplete="off">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+      <button id="promptCancel" class="btn ghost" style="padding:8px 16px">Cancel</button>
+      <button id="promptOk" class="btn primary" style="padding:8px 16px">OK</button>
+    </div>
+  `;
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  const input=box.querySelector("#promptInput");
+  input.focus();
+  input.select();
+  const cleanup=()=>{document.body.removeChild(overlay);};
+  box.querySelector("#promptOk").onclick=()=>{cleanup();callback(input.value||defaultValue||"");};
+  box.querySelector("#promptCancel").onclick=()=>{cleanup();callback(null);};
+  input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();box.querySelector("#promptOk").click();}if(e.key==="Escape"){box.querySelector("#promptCancel").click();}});
+}
+
+function confirmDialog(message, callback){
+  const overlay=document.createElement("div");
+  overlay.className="modal-overlay";
+  overlay.style.cssText="position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:100";
+  const box=document.createElement("div");
+  box.style.cssText="background:#2a312a;border:1px solid #2d3e2d;border-radius:12px;padding:20px;min-width:300px;max-width:90vw";
+  box.innerHTML=`
+    <p style="margin:0 0 16px;color:#e1f0e1">${message}</p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button id="confirmCancel" class="btn ghost" style="padding:8px 16px">Cancel</button>
+      <button id="confirmOk" class="btn danger" style="padding:8px 16px">Confirm</button>
+    </div>
+  `;
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
+  const cleanup=()=>{document.body.removeChild(overlay);};
+  box.querySelector("#confirmOk").onclick=()=>{cleanup();callback(true);};
+  box.querySelector("#confirmCancel").onclick=()=>{cleanup();callback(false);};
+}
+
+$("newDoc").onclick=createDoc;
+$("newDoc2").onclick=createDoc;
+$("saveBtn").onclick=saveDoc;
+$("shareBtn").onclick=shareDoc;
+$("deleteBtn").onclick=deleteDoc;
+$("remoteApply").onclick=()=>{if(pendingRemote)applyRemote(pendingRemote.text,pendingRemote.editor);};
+$("remoteDismiss").onclick=()=>{pendingRemote=null;$("remoteBanner").hidden=true;};
+elTitle.addEventListener("blur",renameDoc);
+elTitle.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();elTitle.blur();}});
+elBody.addEventListener("input",scheduleLive);
+elBody.addEventListener("keydown",e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveDoc();return;}
+  if(e.key==="Tab"){
+    e.preventDefault();
+    const s=elBody.selectionStart,en=elBody.selectionEnd;
+    elBody.value=elBody.value.slice(0,s)+"  "+elBody.value.slice(en);
+    elBody.setSelectionRange(s+2,s+2);
+    scheduleLive();
+  }
+});
+window.addEventListener("beforeunload",e=>{
+  if(dirty){e.preventDefault();e.returnValue="";}
+});
+window.addEventListener("pagehide",()=>{
+  if(current&&dirty){
+    try{
+      fetch("/api/doc/live?id="+encodeURIComponent(current.id)+"&owner="+encodeURIComponent(current.owner),{
+        method:"POST",keepalive:true,headers:{"X-Auth-Token":token,"Content-Type":"text/plain; charset=utf-8"},body:elBody.value
+      });
+    }catch(_){}
+  }
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&current){loadDocs(true);pollLive();}
+});
+
+(async function init(){
+  $("whoName").textContent=me||"?";
+  if(isAdmin)$("whoRole").hidden=false;
+  await loadDocs(false);
+  if(!docs.length){
+    $("emptyState").hidden=false;
+  }
+})();
+</script>
+</body>
+</html>

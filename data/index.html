@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1d221d">
+<title>EspChat — Login</title>
+<style>
+:root{--bg:#1d221d;--card:#2a312a;--field:#1d221d;--txt:#f0f5f0;--muted:#b5bac1;--blue:#1a9e52;--blue2:#157d3e;--red:#ed4245;--green:#23a55a;--r:10px}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#313338 0%,var(--bg) 60%);color:var(--txt);font:15px/1.45 "gg sans",Whitney,"Segoe UI",system-ui,-apple-system,sans-serif;display:grid;place-items:center;padding:24px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid #2d3e2d;border-radius:16px;padding:28px;box-shadow:0 18px 50px #0008}
+.brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:6px}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--blue),#3cd06e);display:grid;place-items:center;font-size:24px;font-weight:800;color:#fff;box-shadow:0 6px 18px #1a9e5255}
+h1{margin:0;font-size:22px;letter-spacing:-.2px}
+.sub{margin:0 0 18px;text-align:center;color:var(--muted);font-size:13px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--field);border-radius:var(--r);padding:4px;margin-bottom:18px}
+.tabs button{appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:9px;border-radius:7px;cursor:pointer;transition:.15s}
+.tabs button.active{background:var(--blue);color:#fff}
+.tabs button:not(.active):hover{color:var(--txt);background:#323c32}
+label{display:block;font-size:12px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.field{margin-bottom:14px}
+input{width:100%;background:var(--field);border:1px solid #1a1b1e;border-radius:var(--r);color:var(--txt);font:inherit;padding:11px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1a9e5233}
+input:invalid:not(:placeholder-shown){border-color:var(--red)}
+.hint{margin:-4px 0 14px;color:var(--muted);font-size:12px}
+.primary{width:100%;border:0;border-radius:var(--r);background:var(--blue);color:#fff;font:inherit;font-weight:700;padding:12px;cursor:pointer;transition:.15s}
+.primary:hover{background:var(--blue2)}.primary:disabled{opacity:.6;cursor:progress}
+#msg{min-height:20px;margin-top:12px;font-size:13px;text-align:center}
+#msg.err{color:var(--red)}#msg.ok{color:var(--green)}
+footer{margin-top:16px;padding-top:14px;border-top:1px solid #2d3e2d;display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}
+#status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red)}
+#status.on::before{background:var(--green);box-shadow:0 0 8px var(--green)}
+.ghost{width:100%;margin-top:8px;border:1px solid #2d3e2d;border-radius:var(--r);background:transparent;color:var(--muted);font:inherit;font-size:13px;padding:9px;cursor:pointer}
+.ghost:hover{color:var(--txt);border-color:var(--blue)}
+@media(max-width:420px){body{padding:12px}.card{padding:22px;border-radius:12px}}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand"><div class="logo" aria-hidden="true">W</div><h1>EspChat</h1></div>
+<p class="sub">Hosted on ESP32 · WROOM-32</p>
+<div class="tabs" role="tablist" aria-label="Authentication">
+<button id="tabLogin" class="active" role="tab" aria-selected="true" type="button">Login</button>
+<button id="tabReg" role="tab" aria-selected="false" type="button">Register</button>
+</div>
+<form id="form" novalidate>
+<div class="field">
+<label for="pseudo">Username</label>
+<input id="pseudo" name="pseudo" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]{3,20}" placeholder="e.g. neo_42" spellcheck="false">
+</div>
+<div class="field">
+<label for="pass">Password</label>
+<input id="pass" name="password" type="password" autocomplete="current-password" required minlength="6" maxlength="64" placeholder="6 characters minimum">
+</div>
+<button class="primary" id="submit" type="submit">Login</button>
+</form>
+<div id="msg" role="alert" aria-live="polite"></div>
+<button id="continueSession" class="ghost" type="button" hidden></button>
+<footer><span>v1.0</span><span id="status">ESP32 offline</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),form=$("form"),msgEl=$("msg"),btn=$("submit"),statusEl=$("status");
+let mode="login";
+// Session resume: only in THIS tab (sessionStorage). A new
+// tab shows the form, which lets you open another account there without
+// disconnecting the first tab.
+if(sessionStorage.getItem("espchat_token")){location.replace("/chat");}
+else{
+ const lsToken=localStorage.getItem("espchat_token");
+ if(lsToken){
+  const cb=$("continueSession");
+  const p=localStorage.getItem("espchat_pseudo")||"";
+  if(cb){
+   cb.hidden=false;
+   cb.textContent="Continue as "+(p||"this account");
+   cb.onclick=()=>{
+    try{
+     sessionStorage.setItem("espchat_token",lsToken);
+     sessionStorage.setItem("espchat_pseudo",p);
+     sessionStorage.setItem("espchat_admin",localStorage.getItem("espchat_admin")||"0");
+    }catch(_){}
+    location.replace("/chat");
+   };
+  }
+ }
+}
+function show(text,cls){msgEl.textContent=text;msgEl.className=cls||"";}
+function setMode(m){
+ mode=m;const reg=m==="register";
+ $("tabLogin").classList.toggle("active",!reg);$("tabReg").classList.toggle("active",reg);
+ $("tabLogin").setAttribute("aria-selected",String(!reg));$("tabReg").setAttribute("aria-selected",String(reg));
+ btn.textContent=reg?"Create an account":"Login";
+ $("pass").autocomplete=reg?"new-password":"current-password";show("","");
+}
+$("tabLogin").onclick=()=>setMode("login");
+$("tabReg").onclick=()=>setMode("register");
+if(new URLSearchParams(location.search).get("expired")){show("Session expired, please log in again.","err");}
+let cooldownTimer=0;
+function startCooldown(seconds,text){
+ const total=Math.max(1,Math.min(600,Math.ceil(Number(seconds)||60)));
+ let left=total;
+ clearInterval(cooldownTimer);
+ const tick=()=>{
+  if(left<=0){clearInterval(cooldownTimer);cooldownTimer=0;btn.disabled=false;btn.textContent=mode==="register"?"Create an account":"Login";show(text,"err");return;}
+  btn.disabled=true;
+  btn.textContent="Try again in "+left+" s";
+  left--;
+ };
+ tick();cooldownTimer=setInterval(tick,1000);
+}
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(btn.disabled)return;
+ if(!form.checkValidity()){form.reportValidity();return;}
+ const pseudo=$("pseudo").value.trim(),password=$("pass").value;
+ if(!/^[A-Za-z0-9_-]{3,20}$/.test(pseudo)){show("Username: 3 to 20 letters, digits, _ or -.","err");return;}
+ btn.disabled=true;show("Communicating with the ESP32…","");
+ try{
+  const r=await fetch("/api/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pseudo,password})});
+  let d={};try{d=await r.json();}catch(_){}
+  if(r.status===429||r.status===405){
+   const ra=Number(r.headers.get("Retry-After"))||Number(d.retry_after)||(r.status===405?30:60);
+   const base=d.message||"Too many attempts. Wait before trying again.";
+   startCooldown(ra,base);
+   return;
+  }
+  if(r.ok&&d.ok!==false&&d.token){
+   // Token per tab (sessionStorage) + persistence (localStorage): two
+   // tabs can therefore be logged in with different accounts without
+   // one disconnecting the other.
+   try{
+    sessionStorage.setItem("espchat_token",d.token);
+    sessionStorage.setItem("espchat_pseudo",d.pseudo||pseudo);
+    sessionStorage.setItem("espchat_admin",d.is_admin?"1":"0");
+   }catch(_){}
+   localStorage.setItem("espchat_token",d.token);
+   localStorage.setItem("espchat_pseudo",d.pseudo||pseudo);
+   localStorage.setItem("espchat_admin",d.is_admin?"1":"0");
+   show(d.message||"Connected!","ok");
+   setTimeout(()=>{location.href="/chat";},600);
+  }
+  else{show(d.message||("HTTP error "+r.status),"err");}
+ }catch(_){show("ESP32 unreachable. Check the Wi-Fi and the address.","err");}
+ finally{if(!cooldownTimer)btn.disabled=false;}
+});
+async function ping(){
+ try{
+  const r=await fetch("/api/ping",{cache:"no-store"});const d=await r.json();
+  if(r.ok){statusEl.textContent="ESP32 online"+(d.ip?" · "+d.ip:"");statusEl.classList.add("on");}
+ }catch(_){statusEl.textContent="ESP32 offline";statusEl.classList.remove("on");}
+}
+ping();setInterval(ping,15000);
+</script>
+</body>
+</html>
