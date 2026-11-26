@@ -44,7 +44,7 @@ see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Local hardware interface
 - **OLED SSD1306 128×64** (I²C)
-- **4×4 matrix keypad** (8 functional keys: `*`, `0`, `1`, `2`, `4`, `5`, `7`, `8`)
+- **4×4 matrix keypad** (8 functional keys: `*`, `0`, `1`, `2`, `4`, `5`, `7`, `8`) ( a bit buggy )
 - **Menus**: Users, Server, System, Actions, Screen sleep
 - **Night mode**: screen off 20:00–07:00, wake on key press, auto-off after 15 s
 
